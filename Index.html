@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password checking Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .password-meter { height: 8px; transition: width 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Cyber Security Toolkit</h1>
+            <p class="text-gray-600">Essential security utilities in one place</p>
+        </header>
+
+        <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+            <div class="flex border-b border-gray-200">
+                <button class="tab-btn py-4 px-6 font-medium text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-300 active" data-tab="password">Password Check</button>
+                <button class="tab-btn py-4 px-6 font-medium text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-300" data-tab="encrypt">Encryption</button>
+                <button class="tab-btn py-4 px-6 font-medium text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-300" data-tab="info">Security Info</button>
+            </div>
+
+            <div class="p-6">
+                <!-- Password Strength Checker -->
+                <div id="password" class="tab-content active">
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Enter Password:</label>
+                            <input type="password" id="pwd-input" class="w-full px-4 py-2 border rounded-lg">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span>Strength:</span>
+                                <span id="strength-text">None</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="pwd-meter" class="h-2 rounded-full transition-all duration-300" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div id="pwd-feedback" class="text-sm text-gray-600"></div>
+                    </div>
+                </div>
+
+                <!-- Encryption Tool -->
+                <div id="encrypt" class="tab-content">
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Text:</label>
+                            <textarea id="encrypt-text" class="w-full px-4 py-2 border rounded-lg" rows="4"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Key (1-26):</label>
+                            <input type="number" id="encrypt-key" class="px-4 py-2 border rounded-lg" min="1" max="26" value="3">
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="btn-encrypt" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Encrypt</button>
+                            <button id="btn-decrypt" class="px-4 py-2 bg-gray-600 text-white rounded-lg">Decrypt</button>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Result:</label>
+                            <textarea id="encrypt-result" class="w-full px-4 py-2 border rounded-lg bg-gray-50" rows="4" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Info -->
+                <div id="info" class="tab-content">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h3 class="font-bold mb-2">Password Tips:</h3>
+                            <ul class="list-disc pl-5">
+                                <li>Use at least 12 characters</li>
+                                <li>Mix letters, numbers and symbols</li>
+                                <li>Don't use personal information</li>
+                            </ul>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h3 class="font-bold mb-2">General Tips:</h3>
+                            <ul class="list-disc pl-5">
+                                <li>Enable 2FA where possible</li>
+                                <li>Keep software updated</li>
+                                <li>Use VPN on public WiFi</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Password Strength Checker
+        const pwdInput = document.getElementById('pwd-input');
+        pwdInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            const feedback = [];
+            
+            // Length check
+            if (password.length >= 8) strength += 1;
+            else feedback.push("Use at least 8 characters");
+            
+            // Mixed case
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 1;
+            else feedback.push("Mix uppercase and lowercase");
+            
+            // Numbers
+            if (/\d/.test(password)) strength += 1;
+            else feedback.push("Add numbers");
+            
+            // Special chars
+            if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
+            else feedback.push("Add special characters");
+            
+            // Update UI
+            const meter = document.getElementById('pwd-meter');
+            const strengthText = document.getElementById('strength-text');
+            const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-500'];
+            const texts = ['Very Weak', 'Weak', 'Medium', 'Strong'];
+            
+            meter.className = `h-2 rounded-full transition-all duration-300 ${colors[strength]}`;
+            meter.style.width = `${(strength / 4) * 100}%`;
+            strengthText.textContent = password.length ? texts[strength] : 'None';
+            
+            document.getElementById('pwd-feedback').innerHTML = 
+                password.length ? feedback.map(f => `<div>• ${f}</div>`).join('') : '';
+        });
+
+        // Encryption Tool (Caesar Cipher)
+        function caesarCipher(text, key, encrypt = true) {
+            return text.replace(/[a-z]/gi, c => {
+                const code = c.charCodeAt(0);
+                const shift = encrypt ? key : (26 - key);
+                
+                if (code >= 65 && code <= 90) { // Uppercase
+                    return String.fromCharCode(((code - 65 + shift) % 26) + 65);
+                }
+                if (code >= 97 && code <= 122) { // Lowercase
+                    return String.fromCharCode(((code - 97 + shift) % 26) + 97);
+                }
+                return c;
+            });
+        }
+
+        document.getElementById('btn-encrypt').addEventListener('click', () => {
+            const text = document.getElementById('encrypt-text').value;
+            const key = parseInt(document.getElementById('encrypt-key').value);
+            document.getElementById('encrypt-result').value = caesarCipher(text, key, true);
+        });
+
+        document.getElementById('btn-decrypt').addEventListener('click', () => {
+            const text = document.getElementById('encrypt-text').value;
+            const key = parseInt(document.getElementById('encrypt-key').value);
+            document.getElementById('encrypt-result').value = caesarCipher(text, key, false);
+        });
+    </script>
+</body>
+</html>
